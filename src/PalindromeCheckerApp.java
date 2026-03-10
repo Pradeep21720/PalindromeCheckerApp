@@ -1,11 +1,11 @@
 import java.util.*;
 
-// ===== Palindrome Strategy Interface =====
+// ===== Strategy Interface =====
 interface PalindromeStrategy {
     boolean isPalindrome(String str);
 }
 
-// ===== Stack-Based Strategy =====
+// ===== Stack Strategy =====
 class StackStrategy implements PalindromeStrategy {
     private String normalize(String str) {
         return str.replaceAll("\\s+", "").toLowerCase();
@@ -15,19 +15,13 @@ class StackStrategy implements PalindromeStrategy {
     public boolean isPalindrome(String str) {
         String normalized = normalize(str);
         Stack<Character> stack = new Stack<>();
-
-        for (char ch : normalized.toCharArray()) {
-            stack.push(ch);
-        }
-
-        for (char ch : normalized.toCharArray()) {
-            if (stack.pop() != ch) return false;
-        }
+        for (char ch : normalized.toCharArray()) stack.push(ch);
+        for (char ch : normalized.toCharArray()) if (stack.pop() != ch) return false;
         return true;
     }
 }
 
-// ===== Deque-Based Strategy =====
+// ===== Deque Strategy =====
 class DequeStrategy implements PalindromeStrategy {
     private String normalize(String str) {
         return str.replaceAll("\\s+", "").toLowerCase();
@@ -37,57 +31,61 @@ class DequeStrategy implements PalindromeStrategy {
     public boolean isPalindrome(String str) {
         String normalized = normalize(str);
         Deque<Character> deque = new ArrayDeque<>();
-
-        for (char ch : normalized.toCharArray()) {
-            deque.addLast(ch);
-        }
-
-        while (deque.size() > 1) {
+        for (char ch : normalized.toCharArray()) deque.addLast(ch);
+        while (deque.size() > 1)
             if (!deque.removeFirst().equals(deque.removeLast())) return false;
-        }
         return true;
     }
 }
 
-// ===== Context to Inject Strategy =====
+// ===== Two-Pointer Strategy =====
+class TwoPointerStrategy implements PalindromeStrategy {
+    private String normalize(String str) {
+        return str.replaceAll("\\s+", "").toLowerCase();
+    }
+
+    @Override
+    public boolean isPalindrome(String str) {
+        String normalized = normalize(str);
+        int left = 0, right = normalized.length() - 1;
+        while (left < right) if (normalized.charAt(left++) != normalized.charAt(right--)) return false;
+        return true;
+    }
+}
+
+// ===== Context =====
 class PalindromeContext {
     private PalindromeStrategy strategy;
-
-    public void setStrategy(PalindromeStrategy strategy) {
-        this.strategy = strategy;
-    }
-
-    public boolean executeStrategy(String str) {
-        if (strategy == null) throw new IllegalStateException("Strategy not set!");
-        return strategy.isPalindrome(str);
-    }
+    public void setStrategy(PalindromeStrategy strategy) { this.strategy = strategy; }
+    public boolean executeStrategy(String str) { return strategy.isPalindrome(str); }
 }
 
 // ===== Main Class =====
 public class PalindromeCheckerApp {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        PalindromeContext context = new PalindromeContext();
+        String input;
+        System.out.println("Enter a string to check palindrome performance:");
+        input = scanner.nextLine();
 
-        System.out.println("Enter a string to check palindrome:");
-        String input = scanner.nextLine();
+        // Create strategies
+        Map<String, PalindromeStrategy> strategies = new LinkedHashMap<>();
+        strategies.put("Stack", new StackStrategy());
+        strategies.put("Deque", new DequeStrategy());
+        strategies.put("Two-Pointer", new TwoPointerStrategy());
 
-        System.out.println("Choose strategy: 1 = Stack, 2 = Deque");
-        int choice = scanner.nextInt();
+        System.out.println("\nPalindrome Check Results & Execution Time (ns):");
+        for (Map.Entry<String, PalindromeStrategy> entry : strategies.entrySet()) {
+            PalindromeContext context = new PalindromeContext();
+            context.setStrategy(entry.getValue());
 
-        switch (choice) {
-            case 1 -> context.setStrategy(new StackStrategy());
-            case 2 -> context.setStrategy(new DequeStrategy());
-            default -> {
-                System.out.println("Invalid choice, using default Stack strategy.");
-                context.setStrategy(new StackStrategy());
-            }
-        }
+            long startTime = System.nanoTime();
+            boolean result = context.executeStrategy(input);
+            long endTime = System.nanoTime();
+            long duration = endTime - startTime;
 
-        if (context.executeStrategy(input)) {
-            System.out.println("The string is a palindrome!");
-        } else {
-            System.out.println("The string is NOT a palindrome.");
+            System.out.printf("%-12s -> Result: %-5s | Time: %d ns%n",
+                    entry.getKey(), result, duration);
         }
 
         scanner.close();
