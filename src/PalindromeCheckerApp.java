@@ -1,36 +1,32 @@
+import java.util.Scanner;
+
 public class PalindromeCheckerApp {
 
     public static void main(String[] args) {
 
-        // USE CASE 2 : Handcoded Palindrome Result
+        Scanner scanner = new Scanner(System.in);
 
-        String word = "MADAM";
+        System.out.println("=== UC3: Palindrome Check Using String Reverse ===");
 
-        System.out.println("Handcoded Word: " + word);
+        System.out.print("Enter a word: ");
+        String original = scanner.nextLine();
 
-        if (isPalindrome(word)) {
-            System.out.println(word + " is a Palindrome");
+        String reversed = "";
+
+        // Reverse string using for loop
+        for (int i = original.length() - 1; i >= 0; i--) {
+            reversed = reversed + original.charAt(i);
+        }
+
+        System.out.println("Reversed String: " + reversed);
+
+        // Compare original and reversed
+        if (original.equals(reversed)) {
+            System.out.println(original + " is a Palindrome");
         } else {
-            System.out.println(word + " is NOT a Palindrome");
-        }
-    }
-
-    // Method to check palindrome
-    public static boolean isPalindrome(String str) {
-
-        str = str.toLowerCase();
-
-        int left = 0;
-        int right = str.length() - 1;
-
-        while (left < right) {
-            if (str.charAt(left) != str.charAt(right)) {
-                return false;
-            }
-            left++;
-            right--;
+            System.out.println(original + " is NOT a Palindrome");
         }
 
-        return true;
+        scanner.close();
     }
 }
