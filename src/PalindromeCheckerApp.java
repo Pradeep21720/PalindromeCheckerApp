@@ -1,40 +1,47 @@
 import java.util.Scanner;
 
-public class PalindromeCheckerApp {
+class PalindromeChecker {
 
-    public static void main(String[] args) {
-
-        Scanner scanner = new Scanner(System.in);
-
-        System.out.println("=== UC10: Case-Insensitive & Space-Ignored Palindrome ===");
-
-        System.out.print("Enter a sentence: ");
-        String input = scanner.nextLine();
-
-        // Normalize string (remove spaces and convert to lowercase)
-        String normalized = input.replaceAll("\\s+", "").toLowerCase();
-
-        boolean isPalindrome = true;
+    // Method to check palindrome
+    public boolean checkPalindrome(String input) {
 
         int start = 0;
-        int end = normalized.length() - 1;
+        int end = input.length() - 1;
 
         while (start < end) {
 
-            if (normalized.charAt(start) != normalized.charAt(end)) {
-                isPalindrome = false;
-                break;
+            if (input.charAt(start) != input.charAt(end)) {
+                return false;
             }
 
             start++;
             end--;
         }
 
-        // Display result
-        if (isPalindrome) {
-            System.out.println("It is a Palindrome (ignoring spaces and case)");
+        return true;
+    }
+}
+
+public class PalindromeCheckerApp {
+
+    public static void main(String[] args) {
+
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("=== UC11: Object-Oriented Palindrome Service ===");
+
+        System.out.print("Enter a word: ");
+        String input = scanner.nextLine();
+
+        // Create object of PalindromeChecker
+        PalindromeChecker checker = new PalindromeChecker();
+
+        boolean result = checker.checkPalindrome(input);
+
+        if (result) {
+            System.out.println(input + " is a Palindrome");
         } else {
-            System.out.println("It is NOT a Palindrome");
+            System.out.println(input + " is NOT a Palindrome");
         }
 
         scanner.close();
